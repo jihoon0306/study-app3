@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#14532d" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="손해평가사 2차" />
+  <title>손해평가사 2차 숫자암기 앱 확정판</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icons/icon-192.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icons/icon-192.svg" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="hero compact card">
+      <div class="hero-main">
+        <p class="eyebrow">PWA · 오프라인 · 숫자/보험기간/공식 암기</p>
+        <div class="hero-title-row">
+          <div>
+            <h1>손해평가사 2차 숫자암기 앱</h1>
+            <p class="hero-copy">현행 기준 정답 우선 · 기출 당시 기준 비교 지원</p>
+          </div>
+          <div class="hero-mini-actions">
+            <button id="installBtn" class="ghost" hidden>설치</button>
+            <button id="resetBtn" class="danger">기록 초기화</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <section class="top-study-strip card panel">
+      <div class="strip-label">빠른 시작</div>
+      <div class="quick-actions pill-grid">
+        <button id="startRevisionBtn" class="ghost">개정 먼저</button>
+        <button id="numbersModeBtn" class="ghost">숫자 암기</button>
+        <button id="periodModeBtn" class="ghost">보험기간</button>
+        <button id="formulaModeBtn" class="ghost">공식 암기</button>
+        <button id="cramModeBtn" class="ghost">취약 압축</button>
+      </div>
+    </section>
+
+    <section class="card panel filter-panel">
+      <details>
+        <summary>학습 필터</summary>
+        <div class="filter-grid">
+          <label>
+            모드
+            <select id="modeSelect">
+              <option value="today">오늘 해야 할 카드</option>
+              <option value="all">전체 카드</option>
+              <option value="revision">개정 카드만</option>
+              <option value="weak">많이 틀린 카드</option>
+              <option value="numbers">숫자·공식 집중</option>
+              <option value="periods">보험기간 집중</option>
+              <option value="formula">공식 카드 전용</option>
+              <option value="cram">취약파트 압축</option>
+            </select>
+          </label>
+          <label>
+            카드유형
+            <select id="typeSelect">
+              <option value="all">전체</option>
+              <option value="빈칸">빈칸</option>
+              <option value="판정">판정</option>
+              <option value="공식">공식</option>
+              <option value="개념">개념</option>
+              <option value="비교">비교</option>
+            </select>
+          </label>
+          <label>
+            태그
+            <select id="tagSelect">
+              <option value="all">전체</option>
+            </select>
+          </label>
+          <label>
+            검색
+            <input id="searchInput" type="search" placeholder="예: 보험기간, 120%, 파종마감일" />
+          </label>
+        </div>
+        <div class="hint">질문 화면에서는 힌트만 보이고, 현행 기준 정답·기출 당시 정답·개정 근거는 정답 보기 이후에만 확인됩니다.</div>
+      </details>
+    </section>
+
+    <main class="content">
+      <section id="study" class="screen active">
+        <div class="card study-card">
+          <div class="study-topline">
+            <div class="meta-group">
+              <span id="cardSource" class="pill">소스</span>
+              <span id="cardType" class="pill secondary">유형</span>
+              <span id="cardRevision" class="pill warn" hidden>개정</span>
+            </div>
+            <div id="studyCounter" class="counter"></div>
+          </div>
+          <div id="studyModeBanner" class="mode-banner hidden"></div>
+          <div id="cardTags" class="chip-wrap compact"></div>
+          <h2 id="cardQuestion" class="question">학습할 카드를 불러오는 중입니다.</h2>
+          <div id="cardPrompt" class="prompt"></div>
+          <button id="showAnswerBtn" class="primary wide">정답 보기</button>
+          <div id="answerBox" class="answer-box hidden">
+            <h3>현행 기준 정답</h3>
+            <p id="cardAnswer"></p>
+            <h3>짧은 해설</h3>
+            <p id="cardExplanation"></p>
+            <div id="answerMeta" class="detail-grid">
+              <div id="metaExamRow" class="detail-row" hidden>
+                <div class="detail-label">기출 연도·회차</div>
+                <div id="metaExam" class="detail-value"></div>
+              </div>
+              <div id="metaHistoricalRow" class="detail-row" hidden>
+                <div class="detail-label">기출 당시 정답</div>
+                <div id="metaHistorical" class="detail-value"></div>
+              </div>
+              <div id="metaCurrentRow" class="detail-row" hidden>
+                <div class="detail-label">현행 기준 정답</div>
+                <div id="metaCurrent" class="detail-value"></div>
+              </div>
+              <div id="metaRevisionRow" class="detail-row" hidden>
+                <div class="detail-label">개정 여부</div>
+                <div id="metaRevision" class="detail-value"></div>
+              </div>
+              <div id="metaBasisRow" class="detail-row" hidden>
+                <div class="detail-label">개정 근거</div>
+                <div id="metaBasis" class="detail-value"></div>
+              </div>
+              <div id="metaCautionRow" class="detail-row" hidden>
+                <div class="detail-label">오답 주의 포인트</div>
+                <div id="metaCaution" class="detail-value"></div>
+              </div>
+              <div id="metaCalcRow" class="detail-row" hidden>
+                <div class="detail-label">계산문제 여부</div>
+                <div id="metaCalc" class="detail-value"></div>
+              </div>
+            </div>
+          </div>
+          <div class="grade-actions">
+            <button id="wrongBtn" class="danger">틀림</button>
+            <button id="hardBtn" class="ghost">헷갈림</button>
+            <button id="easyBtn" class="primary">맞음</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="dashboard" class="screen">
+        <div class="stats-grid" id="statsGrid"></div>
+        <div class="card panel">
+          <div class="panel-header">
+            <h2>학습 추천</h2>
+            <button id="startTodayBtn" class="primary">오늘 학습 시작</button>
+          </div>
+          <div id="recommendationBox" class="recommendation"></div>
+          <div id="focusSummary" class="focus-grid"></div>
+        </div>
+        <div class="card panel">
+          <div class="panel-header">
+            <h2>최근 취약 태그</h2>
+          </div>
+          <div id="weakTags" class="chip-wrap"></div>
+        </div>
+        <div class="card panel">
+          <div class="panel-header">
+            <h2>수록 카드 원칙</h2>
+          </div>
+          <ul class="source-list">
+            <li>정답은 항상 현행 기준 우선</li>
+            <li>기출과 현행 기준이 다르면 기출 당시 정답을 별도 표기</li>
+            <li>개정 근거와 오답 주의 포인트를 정답 보기 이후에만 표시</li>
+            <li>숫자·보험기간·공식 암기 중심으로 구성</li>
+          </ul>
+        </div>
+      </section>
+
+      <section id="library" class="screen">
+        <div class="card panel">
+          <div class="panel-header">
+            <h2>카드 라이브러리</h2>
+            <span id="libraryCount" class="counter"></span>
+          </div>
+          <div id="libraryList" class="library-list"></div>
+        </div>
+      </section>
+
+      <section id="builder" class="screen">
+        <form id="cardForm" class="card form-grid">
+          <h2>직접 카드 추가</h2>
+          <label>질문
+            <textarea id="newQuestion" required placeholder="예: 복숭아 상품의 10%형 선택 조건은?"></textarea>
+          </label>
+          <label>현행 기준 정답
+            <textarea id="newAnswer" required placeholder="예: 최근 3년간 연속 보험가입 + 3년간 수령보험금이 순보험료의 120% 미만"></textarea>
+          </label>
+          <label>기출 당시 정답
+            <textarea id="newHistoricalAnswer" placeholder="예: 2년 연속 가입 + 최근 2년 수령보험금이 순보험료의 100% 이하"></textarea>
+          </label>
+          <label>짧은 해설
+            <textarea id="newExplanation" placeholder="암기 포인트 또는 비교 설명"></textarea>
+          </label>
+          <label>카드유형
+            <select id="newType">
+              <option value="빈칸">빈칸</option>
+              <option value="판정">판정</option>
+              <option value="공식">공식</option>
+              <option value="개념">개념</option>
+              <option value="비교">비교</option>
+            </select>
+          </label>
+          <label>기출 연도
+            <input id="newExamYear" type="number" min="2015" max="2026" placeholder="예: 2019" />
+          </label>
+          <label>기출 회차
+            <input id="newExamRound" type="text" placeholder="예: 제5회" />
+          </label>
+          <label>태그 (쉼표로 구분)
+            <input id="newTags" type="text" placeholder="예: 숫자암기,복숭아,자기부담비율" />
+          </label>
+          <label>소스
+            <input id="newSource" type="text" placeholder="예: 2026 공식 이론서" />
+          </label>
+          <label>소스 URL
+            <input id="newSourceUrl" type="url" placeholder="https://..." />
+          </label>
+          <label>개정 근거
+            <textarea id="newRevisionBasis" placeholder="예: 2026 공식 이론서 p.117 10%형: 최근 3년간 연속 보험가입..."></textarea>
+          </label>
+          <label>오답 주의 포인트
+            <textarea id="newWrongCaution" placeholder="예: 2년/100%로 외우면 오답. 현재는 3년/120% 미만."></textarea>
+          </label>
+          <label class="inline-check">
+            <input id="newRevision" type="checkbox" /> 개정 카드로 표시
+          </label>
+          <label class="inline-check">
+            <input id="newIsCalculation" type="checkbox" /> 계산문제 여부(공식형만 표시용)
+          </label>
+          <button class="primary" type="submit">카드 저장</button>
+        </form>
+      </section>
+
+      <section id="settings" class="screen">
+        <div class="card panel form-grid">
+          <h2>백업 / 불러오기</h2>
+          <button id="exportBtn" class="primary">카드 + 학습기록 내보내기</button>
+          <label>백업 파일 불러오기
+            <input id="importInput" type="file" accept="application/json" />
+          </label>
+          <div class="hint">브라우저 로컬 저장 방식입니다. 기기 교체 전에는 반드시 백업 파일을 내려받아 두세요.</div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <nav class="bottom-nav">
+    <button class="tab active" data-screen="study">학습</button>
+    <button class="tab" data-screen="dashboard">대시</button>
+    <button class="tab" data-screen="library">카드함</button>
+    <button class="tab" data-screen="builder">추가</button>
+    <button class="tab" data-screen="settings">백업</button>
+  </nav>
+
+  <script src="cards.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
